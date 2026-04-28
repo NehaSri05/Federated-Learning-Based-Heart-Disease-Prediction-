@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Risk Assessment Result</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="brand">Risk Assessment Result</div>
+        <div class="pill">Record {{ record_id }}</div>
+    </div>
+
+    {% set risk_class = "low" %}
+    {% if risk_level == "High" %}
+        {% set risk_class = "high" %}
+    {% elif risk_level == "Medium" %}
+        {% set risk_class = "medium" %}
+    {% endif %}
+
+    <div class="container">
+        <div class="result-card">
+
+            <!-- 🔴 RISK DISPLAY -->
+            <div class="badge {{ risk_class }}">{{ risk_level }} risk</div>
+            <h2 class="section-title">{{ prediction_text }}</h2>
+
+            <!-- 📊 PROBABILITY BAR -->
+            <p class="meta">Model probability score</p>
+            <div class="progress">
+                <span style="width: {{ probability }}%;"></span>
+            </div>
+            <div class="meta">{{ probability }}% probability</div>
+
+            <!-- 🧠 AI EXPLANATION (SHAP) -->
+            {% if shap_explanation %}
+            <div class="section-box">
+                <h3 class="section-title">AI Explanation (Explainable AI)</h3>
+                <p class="section-subtitle">
+                    Model interpretation showing key factors influencing prediction:
+                </p>
+                <ul>
+                    {% for item in shap_explanation %}
+                        <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <!-- 🏥 MEDICAL JUSTIFICATION -->
+            {% if justification %}
+            <div class="section-box">
+                <h3 class="section-title">Clinical Justification</h3>
+                <p class="section-subtitle">
+                    Medical reasoning based on patient parameters:
+                </p>
+                <ul>
+                    {% for item in justification %}
+                        <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <!-- 📋 EXISTING RULE EXPLANATION -->
+            {% if explanation %}
+            <div class="section-box">
+                <h3 class="section-title">Key Risk Indicators</h3>
+                <ul>
+                    {% for item in explanation %}
+                        <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <!-- 📌 CLINICAL NOTE -->
+            <p class="section-subtitle" style="margin-top: 18px;">
+                This output is intended to support clinical review. For high or medium
+                scores, follow up with diagnostic testing and patient counseling.
+            </p>
+
+            <!-- 🔘 BUTTONS -->
+            <div class="form-actions" style="margin-top: 24px;">
+                <a class="cta" href="/ui/predict">Run Another Assessment</a>
+                <a class="primary-btn" href="/">Return Home</a>
+            </div>
+
+        </div>
+    </div>
+
+    <footer class="footer">
+        Results are stored securely in the prediction database for clinical review.
+    </footer>
+
+</body>
+</html>
